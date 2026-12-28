@@ -368,11 +368,12 @@
           <div class="chat">
             <div class="chatbar">
               <span>Signed in, Claude Max</span>
-              <span><button type="button" class="btn">New chat</button> <button type="button" class="btn">Sign out</button></span>
+              <button type="button" class="btn">Sign out</button>
             </div>
             <div class="messages"></div>
             <div class="composer">
               <textarea rows="1" placeholder="Message Claude"></textarea>
+              <button type="button" class="btn" disabled>Clear</button>
               <button type="button" class="btn primary" disabled>Send</button>
             </div>
           </div>
@@ -382,7 +383,7 @@
           <div class="chat">
             <div class="chatbar">
               <span>Signed in, Claude Max</span>
-              <span><button type="button" class="btn" disabled>New chat</button> <button type="button" class="btn" disabled>Sign out</button></span>
+              <button type="button" class="btn" disabled>Sign out</button>
             </div>
             <div class="messages">
               <div class="msg user">What is a utility process in Electron?</div>
@@ -393,6 +394,7 @@
             </div>
             <div class="composer">
               <textarea rows="1" placeholder="Message Claude"></textarea>
+              <button type="button" class="btn" disabled>Clear</button>
               <button type="button" class="btn">Stop</button>
             </div>
           </div>
@@ -402,7 +404,7 @@
           <div class="chat">
             <div class="chatbar">
               <span>Signed in, Claude Max</span>
-              <span><button type="button" class="btn">New chat</button> <button type="button" class="btn">Sign out</button></span>
+              <button type="button" class="btn">Sign out</button>
             </div>
             <div class="messages">
               <div class="msg user">What is a utility process in Electron?</div>
@@ -413,6 +415,7 @@
             </div>
             <div class="composer">
               <textarea rows="1">What is a utility process in Electron?</textarea>
+              <button type="button" class="btn">Clear</button>
               <button type="button" class="btn primary">Send</button>
             </div>
           </div>
@@ -507,8 +510,12 @@ Stop   -&gt; {"type":"control_request","request":{"subtype":"interrupt"}}</pre
             <td><span class="tag">checked</span> <code>--tools ""</code> and <code>--setting-sources</code> exist in Claude Code 2.1.339.</td>
           </tr>
           <tr>
-            <td>One conversation at a time, kept until New chat or quit</td>
-            <td>Minimal. Claude Code keeps the transcript itself, so the app holds only the session id in memory.</td>
+            <td>A single thread; Clear empties it and starts a fresh session</td>
+            <td>
+              Minimal. Claude Code keeps the transcript itself, so the app holds only the session id in memory. Clear
+              drops that id, so Claude also forgets the cleared messages; it is unavailable while Claude is answering
+              (Stop first) and while the thread is empty.
+            </td>
             <td>-</td>
           </tr>
           <tr>
