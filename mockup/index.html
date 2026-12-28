@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo app: what we are building</title>
+    <style>
+      :root {
+        --ink: #1d1d1f;
+        --muted: #6e6e73;
+        --line: #e3e3e8;
+        --paper: #ffffff;
+        --wash: #f5f5f7;
+        --accent: #c2410c;
+        --bad: #b91c1c;
+        --radius: 10px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        color: var(--ink);
+        background: var(--wash);
+      }
+      body {
+        margin: 0;
+        padding: 32px;
+      }
+      main {
+        max-width: 980px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 40px 0 12px;
+      }
+      p,
+      li {
+        line-height: 1.5;
+      }
+      .lead {
+        color: var(--muted);
+        margin: 0 0 24px;
+      }
+      code {
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 12.5px;
+        background: #ececf0;
+        padding: 1px 4px;
+        border-radius: 4px;
+      }
+      pre {
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 12.5px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px;
+        overflow-x: auto;
+        line-height: 1.5;
+      }
+
+      /* The state switcher above the window. */
+      .states {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .states button {
+        font: inherit;
+        font-size: 13px;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        border-radius: 999px;
+        padding: 5px 12px;
+        cursor: pointer;
+      }
+      .states button[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+
+      /* The mock app window. */
+      .window {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: 0 12px 40px rgb(0 0 0 / 8%);
+        height: 520px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .titlebar {
+        height: 38px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 14px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #e3e3e8;
+      }
+      .titlebar .title {
+        flex: 1;
+        text-align: center;
+        margin-right: 52px;
+      }
+      .screen {
+        flex: 1;
+        display: none;
+        min-height: 0;
+      }
+      .screen.shown {
+        display: flex;
+      }
+      .center {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 24px;
+        text-align: center;
+      }
+      .center p {
+        margin: 0;
+        max-width: 380px;
+        color: var(--muted);
+      }
+      .btn {
+        font: inherit;
+        font-size: 14px;
+        border-radius: 8px;
+        padding: 8px 16px;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        cursor: pointer;
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .field {
+        display: flex;
+        gap: 8px;
+      }
+      .field input {
+        font: inherit;
+        font-size: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        width: 260px;
+      }
+      .error {
+        color: var(--bad);
+        font-size: 13px;
+      }
+
+      /* Chat. */
+      .chat {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .chatbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 16px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .msg {
+        max-width: 78%;
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: var(--ink);
+        color: white;
+      }
+      .msg.claude {
+        align-self: flex-start;
+        background: var(--wash);
+      }
+      .msg.failed {
+        align-self: flex-start;
+        background: #fef2f2;
+        color: var(--bad);
+      }
+      .caret::after {
+        content: '\258D';
+        animation: blink 1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .composer {
+        border-top: 1px solid var(--line);
+        padding: 12px 16px;
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+      }
+      .composer textarea {
+        flex: 1;
+        font: inherit;
+        font-size: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        resize: none;
+        min-height: 20px;
+        field-sizing: content;
+        max-height: 120px;
+      }
+
+      /* Explanation. */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .box {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px;
+        font-size: 14px;
+      }
+      .box h3 {
+        font-size: 14px;
+        margin: 0 0 6px;
+      }
+      .box p {
+        margin: 0;
+        color: var(--muted);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: #ecfdf5;
+        color: #047857;
+        white-space: nowrap;
+      }
+      .tag.inferred {
+        background: #fff7ed;
+        color: #c2410c;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Demo app: sign in to Claude, then talk to Claude</h1>
+      <p class="lead">
+        A minimal Electron app that wraps the Claude Code CLI the way <code>workers-mcp</code>'s Claude Code driver
+        does. This page is a static mockup to check we agree on the screens and the mechanics before any app code is
+        written.
+      </p>
+
+      <div class="states" role="group" aria-label="Screen state">
+        <button type="button" data-state="checking">Starting</button>
+        <button type="button" data-state="signed-out" aria-pressed="true">Signed out</button>
+        <button type="button" data-state="signing-in">Signing in</button>
+        <button type="button" data-state="sign-in-failed">Sign-in failed</button>
+        <button type="button" data-state="chat-empty">Chat, empty</button>
+        <button type="button" data-state="chat-streaming">Chat, answering</button>
+        <button type="button" data-state="chat-failed">Chat, turn failed</button>
+      </div>
+
+      <div class="window">
+        <div class="titlebar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="title">Demo</span>
+        </div>
+
+        <section class="screen" data-screen="checking">
+          <div class="center">
+            <p>Checking your Claude sign-in...</p>
+          </div>
+        </section>
+
+        <section class="screen shown" data-screen="signed-out">
+          <div class="center">
+            <h2 style="margin: 0">Sign in to Claude</h2>
+            <p>Use your Claude subscription. The sign-in opens in your browser.</p>
+            <button type="button" class="btn primary">Sign in with Claude</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="signing-in">
+          <div class="center">
+            <h2 style="margin: 0">Finish signing in in your browser</h2>
+            <p>If the browser shows you a code instead of returning here, paste it below.</p>
+            <div class="field">
+              <input type="text" placeholder="Code from the browser" aria-label="Code from the browser" />
+              <button type="button" class="btn primary">Send code</button>
+            </div>
+            <button type="button" class="btn">Cancel</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="sign-in-failed">
+          <div class="center">
+            <h2 style="margin: 0">Sign in to Claude</h2>
+            <p class="error">Sign-in did not finish: claude auth login exited with code 1 (the CLI's own message).</p>
+            <button type="button" class="btn primary">Sign in with Claude</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="chat-empty">
+          <div class="chat">
+            <div class="chatbar">
+              <span>Signed in, Claude Max</span>
+              <span><button type="button" class="btn">New chat</button> <button type="button" class="btn">Sign out</button></span>
+            </div>
+            <div class="messages"></div>
+            <div class="composer">
+              <textarea rows="1" placeholder="Message Claude"></textarea>
+              <button type="button" class="btn primary" disabled>Send</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="chat-streaming">
+          <div class="chat">
+            <div class="chatbar">
+              <span>Signed in, Claude Max</span>
+              <span><button type="button" class="btn" disabled>New chat</button> <button type="button" class="btn" disabled>Sign out</button></span>
+            </div>
+            <div class="messages">
+              <div class="msg user">What is a utility process in Electron?</div>
+              <div class="msg claude">
+                A utility process is a child process Electron starts for you with utilityProcess.fork. It runs Node, has
+                no window, and talks to main over a message port, so<span class="caret"></span>
+              </div>
+            </div>
+            <div class="composer">
+              <textarea rows="1" placeholder="Message Claude"></textarea>
+              <button type="button" class="btn">Stop</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="chat-failed">
+          <div class="chat">
+            <div class="chatbar">
+              <span>Signed in, Claude Max</span>
+              <span><button type="button" class="btn">New chat</button> <button type="button" class="btn">Sign out</button></span>
+            </div>
+            <div class="messages">
+              <div class="msg user">What is a utility process in Electron?</div>
+              <div class="msg failed">
+                The turn failed: the Claude Code CLI ended before the turn did (exit code 1). Your message is kept in the
+                box below.
+              </div>
+            </div>
+            <div class="composer">
+              <textarea rows="1">What is a utility process in Electron?</textarea>
+              <button type="button" class="btn primary">Send</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <h2>What runs underneath</h2>
+      <div class="grid">
+        <div class="box">
+          <h3>Renderer (React, sandboxed)</h3>
+          <p>The two screens above. It reaches main only through the preload's bridge and validates every answer.</p>
+        </div>
+        <div class="box">
+          <h3>Main (thin broker)</h3>
+          <p>
+            The window, its lock-down (CSP, navigation guards, no permissions) and the sender check on each call, which
+            it forwards to core.
+          </p>
+        </div>
+        <div class="box">
+          <h3>Core (utility process)</h3>
+          <p>Owns the <code>claude</code> processes: the sign-in, each chat turn and its stream, Stop.</p>
+        </div>
+      </div>
+      <p>
+        That is the split <code>desktop</code> uses, with one zod protocol in <code>src/shared</code> and the four
+        result kinds (<code>ok</code>, <code>refused</code>, <code>failed</code>, <code>unknown</code>). Unlike
+        <code>desktop</code> there is no SQLite: the app keeps nothing between launches except Claude Code's own sign-in.
+      </p>
+
+      <h2>Sign-in</h2>
+      <pre>
+CLAUDE_CONFIG_DIR=&lt;userData&gt;/claude claude auth status --json     # on start and after each login or logout
+CLAUDE_CONFIG_DIR=&lt;userData&gt;/claude claude auth login --claudeai   # "Sign in with Claude"
+CLAUDE_CONFIG_DIR=&lt;userData&gt;/claude claude auth logout            # "Sign out"</pre
+      >
+      <p>
+        <code>auth login</code> opens the browser itself, prints the sign-in URL and then waits at
+        <code>Paste code here if prompted &gt;</code>. The code field writes to its stdin, Cancel ends the process, and
+        when it exits core asks <code>auth status</code> again, so the screen shows what the CLI reports rather than
+        what the app assumes.
+      </p>
+
+      <h2>One chat turn (the workers-mcp driver's shape)</h2>
+      <pre>
+claude -p --input-format stream-json --output-format stream-json --verbose --include-partial-messages
+  --permission-prompt-tool stdio --tools "" --strict-mcp-config --setting-sources ""
+  --session-id &lt;new uuid&gt;          # first turn of a chat
+  --resume &lt;same uuid&gt;             # every later turn
+
+stdin  -&gt; {"type":"control_request","request":{"subtype":"initialize"}}   (answer carries account.subscriptionType)
+stdin  -&gt; {"type":"user","message":{"role":"user","content":"..."}}
+stdout &lt;- stream_event text deltas    -&gt; streamed into the answer bubble
+stdout &lt;- {"type":"result", ...}      -&gt; the turn ends: completed, failed (with the CLI's reason) or cancelled
+Stop   -&gt; {"type":"control_request","request":{"subtype":"interrupt"}}</pre
+      >
+      <p>
+        One process per turn, as in <code>session.ts</code>: spawned in an empty folder of the app's own, with
+        <code>ANTHROPIC_API_KEY</code> and the other API-key variables stripped so the CLI answers on the subscription
+        sign-in. A CLI that exits before its result ends the turn as failed with its stderr's last lines.
+      </p>
+
+      <h2>Decisions taken, and what backs them</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Decision</th>
+            <th>Why</th>
+            <th>Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>The app's sign-in lives in its own <code>CLAUDE_CONFIG_DIR</code></td>
+            <td>
+              Signing in or out in the app never touches the sign-in your terminal's Claude Code uses, and the sign-in
+              screen means something on a Mac that is already signed in.
+            </td>
+            <td>
+              <span class="tag">checked</span> with a fresh config dir, <code>auth status</code> reports
+              <code>loggedIn: false</code> while the terminal is signed in.
+              <span class="tag inferred">inferred</span> logout in that dir leaves the terminal's keychain entry alone;
+              checked in the first live run.
+            </td>
+          </tr>
+          <tr>
+            <td>Chat only: no tools, no MCP servers, no user settings</td>
+            <td>
+              "Talk to Claude" needs none, and with no tools nothing ever asks for a permission. Your CLAUDE.md, hooks
+              and plugins do not load into the app's chats.
+            </td>
+            <td><span class="tag">checked</span> <code>--tools ""</code> and <code>--setting-sources</code> exist in Claude Code 2.1.339.</td>
+          </tr>
+          <tr>
+            <td>One conversation at a time, kept until New chat or quit</td>
+            <td>Minimal. Claude Code keeps the transcript itself, so the app holds only the session id in memory.</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>The model is the CLI's default for your account; no picker</td>
+            <td>Minimal; a picker can come from <code>initialize</code>'s model list later.</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>Answers shown as plain text, line breaks kept</td>
+            <td>Markdown rendering is a later step.</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>Development run only (<code>pnpm dev</code>)</td>
+            <td>Packaging, signing and notarizing are out of scope for now.</td>
+            <td>-</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Repository</h2>
+      <p>
+        Private GitHub repository <code>developer239/demo-app</code>. This mockup is its first commit, and the app
+        follows on <code>main</code>.
+      </p>
+    </main>
+
+    <script>
+      // Switches the mock window between its states; nothing here is app code.
+      const buttons = document.querySelectorAll('[data-state]')
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
+          document.querySelectorAll('[data-screen]').forEach((screen) => {
+            screen.classList.toggle('shown', screen.dataset.screen === button.dataset.state)
+          })
+        })
+      })
+    </script>
+  </body>
+</html>
