@@ -90,7 +90,7 @@ $('composer').onsubmit = async (event) => {
 
   const text = $('input').value.trim()
   bubble('user', text)
-  answer = bubble('claude', '')
+  answer = bubble('claude streaming', '')
   $('input').value = ''
   refresh()
 
@@ -106,6 +106,7 @@ $('composer').onsubmit = async (event) => {
     $('input').value ||= text
   }
 
+  answer.classList.remove('streaming')
   answer = null
   refresh()
 }
@@ -126,5 +127,6 @@ window.claude.onDelta((text) => {
   answer.scrollIntoView(false)
 })
 
+window.claude.folder().then((folder) => ($('folder').textContent = folder))
 refresh()
 check()

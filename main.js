@@ -66,6 +66,9 @@ ipcMain.handle('status', async () => {
   }
 })
 
+// The folder the CLI runs in, which the page shows as the current directory.
+ipcMain.handle('folder', () => CHAT_FOLDER)
+
 ipcMain.handle('login', async () => {
   const { code, said } = await run(['auth', 'login', '--claudeai'], (child) => (login = child))
   const isCancelled = login === null
