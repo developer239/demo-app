@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'" />
+    <title>Claude</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="renderer.js" defer></script>
+  </head>
+  <body>
+    <p id="checking" class="center">Checking your Claude sign-in...</p>
+
+    <section id="signed-out" class="center" hidden>
+      <h2>Sign in to Claude</h2>
+      <p>Use your Claude subscription. The sign-in opens in your browser.</p>
+      <p id="login-error" class="error"></p>
+      <button id="login" class="primary">Sign in with Claude</button>
+    </section>
+
+    <section id="signing-in" class="center" hidden>
+      <h2>Finish signing in in your browser</h2>
+      <p>If the browser shows you a code instead of returning here, paste it below.</p>
+      <form id="code-form">
+        <input id="code" placeholder="Code from the browser" aria-label="Code from the browser" />
+        <button class="primary">Send code</button>
+      </form>
+      <button id="cancel">Cancel</button>
+    </section>
+
+    <section id="chat" hidden>
+      <header><span id="account"></span><button id="logout">Sign out</button></header>
+      <main id="messages"></main>
+      <form id="composer">
+        <textarea id="input" rows="1" placeholder="Message Claude" aria-label="Message Claude"></textarea>
+        <button id="send" class="primary">Send</button>
+        <button id="clear" type="button">Clear chat</button>
+      </form>
+    </section>
+  </body>
+</html>
