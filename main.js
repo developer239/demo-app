@@ -14,10 +14,11 @@ const CHAT_FOLDER = join(app.getPath('userData'), 'chat')
 // Removed so the CLI answers on the app's subscription sign-in, never on a key or token from the environment.
 const STRIPPED_VARIABLES = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN']
 
-// Chat only: no tools, no MCP servers and no settings files, so nothing can ask for a permission.
+// Chat only, on Sonnet 5.5 at high effort (the owner's choice): no tools, no MCP servers and no settings files, so
+// nothing can ask for a permission.
 const CHAT_ARGS = [
   '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
-  '--tools', '', '--strict-mcp-config', '--setting-sources', '',
+  '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--model', 'claude-sonnet-5-5', '--effort', 'high',
 ]
 
 let appWindow

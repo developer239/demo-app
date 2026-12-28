@@ -516,9 +516,12 @@ Stop   -&gt; {"type":"control_request","request":{"subtype":"interrupt"}}</pre
             <td>-</td>
           </tr>
           <tr>
-            <td>The model is the CLI's default for your account; no picker</td>
-            <td>Minimal; a picker can come from <code>initialize</code>'s model list later.</td>
-            <td>-</td>
+            <td>Chats run on Sonnet 5.5 at high effort; no picker</td>
+            <td>Your choice. Without <code>--model</code> the CLI answered on its default for your account, Opus 5.5.</td>
+            <td>
+              <span class="tag">checked</span> a turn with <code>--model claude-sonnet-5-5 --effort high</code> answered
+              on <code>claude-sonnet-5-5</code>.
+            </td>
           </tr>
           <tr>
             <td>Answers shown as plain text, line breaks kept</td>
