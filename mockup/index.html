@@ -367,14 +367,14 @@
         <section class="screen" data-screen="chat-empty">
           <div class="chat">
             <div class="chatbar">
-              <span>Signed in, Claude Max</span>
+              <span>Signed in as you@example.com</span>
               <button type="button" class="btn">Sign out</button>
             </div>
             <div class="messages"></div>
             <div class="composer">
               <textarea rows="1" placeholder="Message Claude"></textarea>
-              <button type="button" class="btn" disabled>Clear</button>
               <button type="button" class="btn primary" disabled>Send</button>
+              <button type="button" class="btn" disabled>Clear chat</button>
             </div>
           </div>
         </section>
@@ -382,7 +382,7 @@
         <section class="screen" data-screen="chat-streaming">
           <div class="chat">
             <div class="chatbar">
-              <span>Signed in, Claude Max</span>
+              <span>Signed in as you@example.com</span>
               <button type="button" class="btn" disabled>Sign out</button>
             </div>
             <div class="messages">
@@ -394,8 +394,8 @@
             </div>
             <div class="composer">
               <textarea rows="1" placeholder="Message Claude"></textarea>
-              <button type="button" class="btn" disabled>Clear</button>
               <button type="button" class="btn">Stop</button>
+              <button type="button" class="btn" disabled>Clear chat</button>
             </div>
           </div>
         </section>
@@ -403,7 +403,7 @@
         <section class="screen" data-screen="chat-failed">
           <div class="chat">
             <div class="chatbar">
-              <span>Signed in, Claude Max</span>
+              <span>Signed in as you@example.com</span>
               <button type="button" class="btn">Sign out</button>
             </div>
             <div class="messages">
@@ -415,8 +415,8 @@
             </div>
             <div class="composer">
               <textarea rows="1">What is a utility process in Electron?</textarea>
-              <button type="button" class="btn">Clear</button>
               <button type="button" class="btn primary">Send</button>
+              <button type="button" class="btn">Clear chat</button>
             </div>
           </div>
         </section>
@@ -425,25 +425,22 @@
       <h2>What runs underneath</h2>
       <div class="grid">
         <div class="box">
-          <h3>Renderer (React, sandboxed)</h3>
-          <p>The two screens above. It reaches main only through the preload's bridge and validates every answer.</p>
+          <h3>Page (index.html, renderer.js)</h3>
+          <p>The two screens above, sandboxed, with a content security policy of <code>'self'</code> only.</p>
         </div>
         <div class="box">
-          <h3>Main (thin broker)</h3>
-          <p>
-            The window, its lock-down (CSP, navigation guards, no permissions) and the sender check on each call, which
-            it forwards to core.
-          </p>
+          <h3>Preload (preload.js)</h3>
+          <p>The page's only way to main: one function per action, nothing else of Electron's IPC.</p>
         </div>
         <div class="box">
-          <h3>Core (utility process)</h3>
-          <p>Owns the <code>claude</code> processes: the sign-in, each chat turn and its stream, Stop.</p>
+          <h3>Main (main.js)</h3>
+          <p>The window, and the <code>claude</code> processes: the sign-in, each chat turn and its stream, Stop.</p>
         </div>
       </div>
       <p>
-        That is the split <code>desktop</code> uses, with one zod protocol in <code>src/shared</code> and the four
-        result kinds (<code>ok</code>, <code>refused</code>, <code>failed</code>, <code>unknown</code>). Unlike
-        <code>desktop</code> there is no SQLite: the app keeps nothing between launches except Claude Code's own sign-in.
+        Plain JavaScript with no build step, kept as small as it can be: no React, no core process and no protocol
+        library. Main runs the CLI itself, since each turn is a child process and the app stores nothing of its own
+        between launches except Claude Code's sign-in.
       </p>
 
       <h2>Sign-in</h2>
@@ -455,18 +452,17 @@ CLAUDE_CONFIG_DIR=&lt;userData&gt;/claude claude auth logout            # "Sign 
       <p>
         <code>auth login</code> opens the browser itself, prints the sign-in URL and then waits at
         <code>Paste code here if prompted &gt;</code>. The code field writes to its stdin, Cancel ends the process, and
-        when it exits core asks <code>auth status</code> again, so the screen shows what the CLI reports rather than
+        when it exits main asks <code>auth status</code> again, so the screen shows what the CLI reports rather than
         what the app assumes.
       </p>
 
       <h2>One chat turn (the workers-mcp driver's shape)</h2>
       <pre>
 claude -p --input-format stream-json --output-format stream-json --verbose --include-partial-messages
-  --permission-prompt-tool stdio --tools "" --strict-mcp-config --setting-sources ""
+  --tools "" --strict-mcp-config --setting-sources ""
   --session-id &lt;new uuid&gt;          # first turn of a chat
   --resume &lt;same uuid&gt;             # every later turn
 
-stdin  -&gt; {"type":"control_request","request":{"subtype":"initialize"}}   (answer carries account.subscriptionType)
 stdin  -&gt; {"type":"user","message":{"role":"user","content":"..."}}
 stdout &lt;- stream_event text deltas    -&gt; streamed into the answer bubble
 stdout &lt;- {"type":"result", ...}      -&gt; the turn ends: completed, failed (with the CLI's reason) or cancelled
@@ -475,7 +471,8 @@ Stop   -&gt; {"type":"control_request","request":{"subtype":"interrupt"}}</pre
       <p>
         One process per turn, as in <code>session.ts</code>: spawned in an empty folder of the app's own, with
         <code>ANTHROPIC_API_KEY</code> and the other API-key variables stripped so the CLI answers on the subscription
-        sign-in. A CLI that exits before its result ends the turn as failed with its stderr's last lines.
+        sign-in. Any result, a failed one included, means the CLI recorded the session, so the next turn resumes it.
+        A CLI that exits before its result ends the turn as failed with its stderr.
       </p>
 
       <h2>Decisions taken, and what backs them</h2>
@@ -529,7 +526,7 @@ Stop   -&gt; {"type":"control_request","request":{"subtype":"interrupt"}}</pre
             <td>-</td>
           </tr>
           <tr>
-            <td>Development run only (<code>pnpm dev</code>)</td>
+            <td>Development run only (<code>pnpm start</code>)</td>
             <td>Packaging, signing and notarizing are out of scope for now.</td>
             <td>-</td>
           </tr>
