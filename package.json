@@ -11,8 +11,8 @@
     "lint": "oxlint && stylelint \"**/*.css\"",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "package:mac": "electron-builder --mac",
-    "package:win": "electron-builder --win"
+    "package:mac": "electron-builder --mac --publish never",
+    "package:win": "electron-builder --win --publish never"
   },
   "dependencies": {
     "zod": "4.6.7"
