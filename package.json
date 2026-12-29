@@ -1,6 +1,8 @@
 {
   "name": "demo-app",
+  "version": "0.1.0",
   "private": true,
+  "description": "Sign in to Claude and chat with it through the Claude Code CLI",
   "type": "module",
   "main": "src/main/main.js",
   "scripts": {
@@ -8,7 +10,9 @@
     "typecheck": "tsc && tsc -p src/preload && tsc -p src/renderer",
     "lint": "oxlint && stylelint \"**/*.css\"",
     "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "package:mac": "electron-builder --mac",
+    "package:win": "electron-builder --win"
   },
   "dependencies": {
     "zod": "4.6.7"
@@ -16,6 +20,7 @@
   "devDependencies": {
     "@types/node": "24.19.5",
     "electron": "45.8.2",
+    "electron-builder": "26.18.0",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",

@@ -9,6 +9,8 @@ import { createInterface } from 'node:readline'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { z } from 'zod'
 
+import { readShellPath } from './shell-path.js'
+
 /** @import { ChildProcessWithoutNullStreams } from 'node:child_process' */
 /** @import { WebContents } from 'electron' */
 
@@ -69,11 +71,18 @@ let turn = null
 // The thread's Claude Code session, set once a turn's result shows the CLI recorded it; Clear forgets it.
 /** @type {string | null} */
 let sessionId = null
+// The login shell's PATH, which the packaged app on macOS reads at start (shell-path.js), since Finder starts it without
+// the folders `claude` lives in. Development inherits the terminal's PATH, and Windows starts apps with the user's.
+/** @type {string | null} */
+let loginPath = null
 
 /** @param {string[]} args */
 const claude = (args) => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !STRIPPED_VARIABLES.has(name)))
-  const child = spawn('claude', args, { cwd: CHAT_FOLDER, env: { ...env, CLAUDE_CONFIG_DIR: CONFIG_FOLDER } })
+  const child = spawn('claude', args, {
+    cwd: CHAT_FOLDER,
+    env: { ...env, ...(loginPath === null ? {} : { PATH: loginPath }), CLAUDE_CONFIG_DIR: CONFIG_FOLDER },
+  })
   // A write to a CLI that already exited fails with EPIPE; ending the process leaves its exit for the caller to report.
   child.stdin.on('error', () => child.kill())
 
@@ -242,6 +251,10 @@ app.on('will-quit', () => {
 app
   .whenReady()
   .then(async () => {
+    if (app.isPackaged && process.platform === 'darwin') {
+      loginPath = await readShellPath()
+    }
+
     await mkdir(CHAT_FOLDER, { recursive: true })
     const appWindow = new BrowserWindow({
       width: WINDOW_WIDTH,

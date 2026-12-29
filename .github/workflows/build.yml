@@ -1,0 +1,49 @@
+# Builds the apps on each push to main, each on its own system: the macOS zips on macOS, the portable .exe on Windows.
+# Each run's page on GitHub (Actions > Build) offers them for download.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The build reads the repository and nothing else: no write, no secret.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            script: package:mac
+            files: dist/*.zip
+          - os: windows-latest
+            script: package:win
+            files: dist/*.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      # Each action is pinned to a reviewed commit, its release named beside it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # No later step pushes or fetches, so the token is not left in the checkout's git config.
+          persist-credentials: false
+
+      # The pnpm version package.json's packageManager pins.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # The Node version .node-version pins, the one development runs.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm ${{ matrix.script }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-app-${{ runner.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error

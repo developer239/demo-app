@@ -1,0 +1,3 @@
+allowBuilds:
+  # Its install script prepares Squirrel's Windows installers; the app ships as a portable .exe and installs nothing.
+  electron-winstaller: false

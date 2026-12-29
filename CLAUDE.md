@@ -49,10 +49,14 @@ pnpm format
 
 All three must pass. CI runs the same checks on GitHub, so a change that fails them fails there too. Then start the app and try the change the way the person will use it.
 
+## Building the apps
+
+`pnpm package:mac` builds the macOS zips (Apple silicon and Intel) and `pnpm package:win` the portable Windows `.exe`, into `dist/` (`electron-builder.yml` holds the settings). GitHub's Build workflow builds both on every push to `main` and offers them on the run's page. Neither is signed by a developer, so macOS and Windows warn the first time they open (`README.md` says how to get past it). After a change to how the app starts or finds `claude`, build the macOS app and open it from Finder, not only with `pnpm start`: an app opened from Finder does not get the terminal's `PATH`.
+
 ## Rules for the code
 
 - **Fix the code, not the check.** When a check fails, change the code so it passes. Never add a comment that switches a lint rule off (`oxlint-disable`, `eslint-disable`, `@ts-ignore`): the linter treats those as errors. If a rule is truly wrong for one file, add an exception in `.oxlintrc.json` with a comment saying why, and tell the person.
-- **Keep it small.** The app is deliberately a few hundred lines of plain JavaScript with no build step. Do not add a framework (React, Vue), a bundler or a new dependency unless the person asks for it and understands the cost. If one is truly needed, add it with `pnpm add -E <package>@<version>`, never by editing `package.json` by hand.
+- **Keep it small.** The app is deliberately a few hundred lines of plain JavaScript with no compile step. Do not add a framework (React, Vue), a bundler or a new dependency unless the person asks for it and understands the cost. If one is truly needed, add it with `pnpm add -E <package>@<version>`, never by editing `package.json` by hand.
 - **Types as JSDoc.** The code is JavaScript checked as TypeScript would check it. Give a parameter or variable a type with a comment, for example `/** @param {string} text */`, and never use `any`.
 - **Check what comes from outside.** Anything `claude` prints is checked with a zod schema in `main.js` (`StatusSchema`, `LineSchema`) before it is used. Extend the schema when you read a new field, instead of reading the raw JSON.
 - **Show failures, do not hide them.** When something fails, the person must see why: reject with the CLI's own words or the real error. Never swallow an error, retry silently or show made-up text in its place.

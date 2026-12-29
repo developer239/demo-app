@@ -1,0 +1,37 @@
+# `pnpm package:mac` and `pnpm package:win` build into dist/, apps that run without installing: on macOS the app in a
+# zip, one for Apple silicon (arm64) and one for Intel (x64); on Windows one portable .exe. There is no Apple or
+# Windows signing certificate, so neither is signed by a developer, and each system warns the first time (README.md).
+appId: com.michaljarnot.demoapp
+
+# The app's own code and package.json; electron-builder adds the runtime dependencies (zod) from node_modules.
+files:
+  - package.json
+  - src/**
+  - '!src/**/tsconfig.json'
+  - '!src/**/*.d.ts'
+
+directories:
+  output: dist
+
+# Off: running the executable as Node, its Node inspector switches and NODE_OPTIONS, which the app uses none of.
+electronFuses:
+  runAsNode: false
+  enableNodeCliInspectArguments: false
+  enableNodeOptionsEnvironmentVariable: false
+
+mac:
+  target:
+    - target: zip
+      arch: [arm64, x64]
+  artifactName: ${name}-${version}-mac-${arch}.${ext}
+  # Ad-hoc signed ("-"): Apple silicon runs no unsigned app, and there is no Developer ID certificate to sign with. The
+  # hardened runtime is for notarizing, which needs that certificate; with ad-hoc signing it stops the app loading its
+  # own frameworks.
+  identity: '-'
+  hardenedRuntime: false
+
+win:
+  artifactName: ${name}-${version}-win-${arch}.${ext}
+  target:
+    - target: portable
+      arch: [x64]
