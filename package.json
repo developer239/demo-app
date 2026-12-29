@@ -1,7 +1,7 @@
 {
   "name": "demo-app",
   "private": true,
-  "main": "main.js",
+  "main": "src/main.js",
   "scripts": {
     "start": "electron ."
   },

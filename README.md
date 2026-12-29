@@ -2,8 +2,6 @@
 
 A minimal Electron app for macOS and Windows: sign in to your Claude account, then chat with Claude in a single thread through the Claude Code CLI.
 
-The screens and the decisions behind them are in the mockup, `mockup/index.html`; open it in a browser.
-
 ## Requirements
 
 - Node.js and pnpm.
@@ -20,7 +18,7 @@ Start it from a terminal, since the app finds `claude` through that terminal's `
 
 ## How it works
 
-`main.js` runs the Claude Code CLI the way the Claude Code driver in `workers-mcp` does:
+The app lives in `src/`. `main.js` runs the Claude Code CLI the way the Claude Code driver in `workers-mcp` does:
 
 - Sign-in runs `claude auth login`, `auth status` and `auth logout` against a Claude config folder of the app's own, so signing in or out here leaves the Claude Code you use in the terminal alone.
 - Each chat turn is one `claude -p` process speaking stream-json. A thread's first turn starts a Claude Code session and later turns resume it; Clear chat starts a new one, and Stop interrupts the turn.

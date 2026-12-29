@@ -150,7 +150,7 @@ app.whenReady().then(() => {
   mkdirSync(CHAT_FOLDER, { recursive: true })
   appWindow = new BrowserWindow({ width: 760, height: 640, webPreferences: { preload: join(__dirname, 'preload.js') } })
   appWindow.webContents.on('will-navigate', (event) => event.preventDefault())
-  appWindow.loadFile('index.html')
+  appWindow.loadFile(join(__dirname, 'index.html'))
 })
 
 app.on('window-all-closed', () => app.quit())
