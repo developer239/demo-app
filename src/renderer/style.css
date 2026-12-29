@@ -1,6 +1,10 @@
 /* An old DOS application on purpose (blue desktop, grey dialogs, shadowed buttons), so nobody takes it for a design. */
 :root {
-  font: 15px/1.4 ui-monospace, Menlo, Consolas, monospace;
+  font:
+    15px/1.4 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
   color: #aaa;
   background: #00a;
 }
@@ -172,7 +176,15 @@ button {
   background: #0a0;
   box-shadow: 1ch 0.5em 0 #000;
   cursor: pointer;
-  transition: background-color 0.15s, translate 0.08s, box-shadow 0.08s;
+  transition:
+    background-color 0.15s,
+    translate 0.08s,
+    box-shadow 0.08s;
+}
+
+button:disabled {
+  color: #050;
+  cursor: default;
 }
 
 button:hover:enabled {
@@ -182,11 +194,6 @@ button:hover:enabled {
 button:active:enabled {
   translate: 1ch 0.5em;
   box-shadow: none;
-}
-
-button:disabled {
-  color: #050;
-  cursor: default;
 }
 
 .primary {

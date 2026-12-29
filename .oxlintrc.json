@@ -1,0 +1,117 @@
+// desktop's configuration: every stable category is an error, so a rule is on unless it is switched off below with its
+// reason. The rules exist to steer agents toward the better way. A lint-disable comment is itself an error
+// (no-warning-comments), so an exception is made here, where a reviewer sees it. When a rule's compliant rewrite is
+// worse than the code it flags, fix the rule here, not the code.
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node", "promise"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error"
+  },
+  "options": {
+    "typeAware": true,
+    "typeCheck": true,
+    "reportUnusedDisableDirectives": "error",
+    "respectEslintDisableDirectives": false
+  },
+  "rules": {
+    // No way round the checker: every TypeScript suppression directive, every lint-disable comment, and leftovers.
+    "typescript/ban-ts-comment": ["error", { "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true }],
+    "no-warning-comments": [
+      "error",
+      { "terms": ["todo", "fixme", "xxx", "oxlint-disable", "eslint-disable"], "location": "anywhere" }
+    ],
+    // `void promise` drops the promise, so a rejection goes unhandled. Handle failure where background work starts.
+    "typescript/no-floating-promises": ["error", { "ignoreVoid": false }],
+    // A truthiness test says what it checks: an empty string or a zero is not "missing".
+    "typescript/strict-boolean-expressions": ["error", { "allowString": false, "allowNumber": false }],
+    // Lint skips 0, 1, -1 and array indexes; any other number gets a name. Every limit still needs its source in a
+    // comment.
+    "no-magic-numbers": ["error", { "ignore": [0, 1, -1], "ignoreArrayIndexes": true, "detectObjects": true }],
+    // `() => rmSync(...)` is clear; passing an async function where a sync callback is expected is not
+    // (no-misused-promises stays on for that).
+    "typescript/no-confusing-void-expression": ["error", { "ignoreArrowShorthand": true }],
+    // One declaration per statement.
+    "one-var": ["error", "never"],
+    // A key can be a name from outside the code.
+    "id-length": ["error", { "properties": "never" }],
+    "unicorn/filename-case": ["error", { "cases": { "kebabCase": true } }],
+    // Size and depth limits stay on at oxlint's defaults, counting no blank lines or comments.
+    "max-lines": ["error", { "skipBlankLines": true, "skipComments": true }],
+    "max-lines-per-function": ["error", { "skipBlankLines": true, "skipComments": true }],
+
+    // Off: one of a contradicting pair or a duplicate. oxfmt sorts imports.
+    "import/no-named-export": "off",
+    "import/prefer-default-export": "off",
+    "import/group-exports": "off",
+    "import/exports-last": "off",
+    "sort-imports": "off",
+    "unicorn/import-style": "off",
+    // Off: they forbid what this app is made of: Node's modules, syntax older targets lack, null (JSON speaks it),
+    // undefined, ternaries, new Promise and callbacks around APIs that take them (child processes, Electron's IPC).
+    "import/no-nodejs-modules": "off",
+    "oxc/no-async-await": "off",
+    "oxc/no-optional-chaining": "off",
+    "oxc/no-rest-spread-properties": "off",
+    "unicorn/no-null": "off",
+    "no-undefined": "off",
+    "no-ternary": "off",
+    "promise/avoid-new": "off",
+    "promise/prefer-await-to-callbacks": "off",
+    // Off: a variable whose value is not known yet is declared without an invented one.
+    "init-declarations": "off",
+    // Off: `async` only where the function awaits or a synchronous throw must become a rejection.
+    "typescript/promise-function-async": "off",
+    // Off: deep readonly types cannot be met for library types such as Node's ChildProcess or Electron's WebContents.
+    "typescript/prefer-readonly-parameter-types": "off",
+    // Off: the compliant rewrite is worse. then(ok, failed) and then(ok).catch(failed) handle different failures; a
+    // terminal success callback returns nothing; an error path reads naturally as `if (error !== null)`.
+    "promise/prefer-catch": "off",
+    "promise/always-return": "off",
+    "promise/prefer-await-to-then": "off",
+    "typescript/strict-void-return": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "no-negated-condition": "off",
+    "unicorn/no-negated-condition": "off",
+    // Off: order follows meaning, not the alphabet; the wording of comments is not the linter's.
+    "sort-keys": "off",
+    "capitalized-comments": "off",
+    "no-inline-comments": "off",
+    "import/no-relative-parent-imports": "off"
+  },
+  "overrides": [
+    {
+      // Electron's main process never settles a top-level await of app.whenReady(), so it starts from the promise. Main
+      // hands the CLI the app's environment, less the keys it strips.
+      "files": ["src/main/main.js"],
+      "rules": { "unicorn/prefer-top-level-await": "off", "node/no-process-env": "off" }
+    },
+    {
+      // Electron runs a sandboxed preload as CommonJS, and nothing imports it.
+      "files": ["src/preload/preload.cjs"],
+      "rules": {
+        "import/no-commonjs": "off",
+        "import/unambiguous": "off",
+        "typescript/no-require-imports": "off",
+        "typescript/no-var-requires": "off"
+      }
+    },
+    {
+      // The page is a plain script, which cannot await at its top level, and bridge.d.ts declares the global the
+      // preload puts on it, so neither imports or exports anything; a declaration of a global is a `var`.
+      "files": ["src/renderer/renderer.js", "src/renderer/bridge.d.ts"],
+      "rules": {
+        "import/unambiguous": "off",
+        "unicorn/prefer-top-level-await": "off",
+        "no-var": "off",
+        "vars-on-top": "off",
+        "no-implicit-globals": "off"
+      }
+    }
+  ]
+}

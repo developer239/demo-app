@@ -1,0 +1,9 @@
+// The page runs in Chromium as a plain script: DOM types and no Node types.
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2025", "DOM", "DOM.Iterable"],
+    "types": []
+  },
+  "include": ["."]
+}

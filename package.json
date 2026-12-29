@@ -1,11 +1,37 @@
 {
   "name": "demo-app",
   "private": true,
-  "main": "src/main.js",
+  "type": "module",
+  "main": "src/main/main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "typecheck": "tsc && tsc -p src/preload && tsc -p src/renderer",
+    "lint": "oxlint && stylelint \"**/*.css\"",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "electron": "45.8.2"
-  }
+    "@types/node": "24.19.5",
+    "electron": "45.8.2",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "stylelint": "18.2.0",
+    "stylelint-config-standard": "41.1.0",
+    "typescript": "7.0.2"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.25.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.25.0"
 }

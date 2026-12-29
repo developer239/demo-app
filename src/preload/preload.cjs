@@ -1,7 +1,8 @@
 // The page's only way to main: one function per action, and nothing else of Electron's IPC.
 const { contextBridge, ipcRenderer } = require('electron')
 
-contextBridge.exposeInMainWorld('claude', {
+/** @type {typeof globalThis.claude} */
+const bridge = {
   status: () => ipcRenderer.invoke('status'),
   folder: () => ipcRenderer.invoke('folder'),
   login: () => ipcRenderer.invoke('login'),
@@ -12,5 +13,7 @@ contextBridge.exposeInMainWorld('claude', {
   stop: () => ipcRenderer.send('stop'),
   clear: () => ipcRenderer.send('clear'),
   // The page gets the text alone: Electron's event would hand it the sender.
-  onDelta: (listener) => ipcRenderer.on('delta', (_event, text) => listener(text)),
-})
+  onDelta: (listener) => ipcRenderer.on('delta', (_event, text) => listener(String(text))),
+}
+
+contextBridge.exposeInMainWorld('claude', bridge)

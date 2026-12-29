@@ -1,0 +1,8 @@
+// Electron runs the sandboxed preload as CommonJS with no Node API but its own, so it gets no Node types.
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": [".", "../renderer/bridge.d.ts"]
+}
